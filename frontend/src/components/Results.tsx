@@ -12,11 +12,11 @@ interface Props {
 }
 
 const REGEN_OPTIONS = [
-  { id: 'all', label: '🔄 Regenerate All', desc: 'New interpretation' },
-  { id: 'improve', label: '✨ Improve Matches', desc: 'Better title matches' },
-  { id: 'popular', label: '🔥 More Popular', desc: 'Well-known songs' },
-  { id: 'accurate', label: '🎯 More Accurate', desc: 'Exact matches' },
-  { id: 'chaos', label: '🌪️ Make Chaotic', desc: 'Funny & unexpected' },
+  { id: 'all', label: 'Regenerate All', desc: 'New interpretation' },
+  { id: 'improve', label: 'Improve Matches', desc: 'Better title matches' },
+  { id: 'popular', label: 'More Popular', desc: 'Well-known songs' },
+  { id: 'accurate', label: 'More Accurate', desc: 'Exact matches' },
+  { id: 'chaos', label: 'Make Chaotic', desc: 'Funny & unexpected' },
 ]
 
 export default function Results({ result, onReset, onShared }: Props) {
@@ -148,7 +148,7 @@ export default function Results({ result, onReset, onShared }: Props) {
           transition={{ duration: 0.8 }}
           className="text-center mb-12"
         >
-          <h2 className="text-4xl md:text-5xl font-black text-white mb-4">
+          <h2 className="text-4xl md:text-5xl font-semibold text-white mb-4">
             Your message, but make it music.
           </h2>
           <p className="text-gray-400 text-lg">Here's what Spotify heard:</p>
@@ -206,15 +206,15 @@ export default function Results({ result, onReset, onShared }: Props) {
           className="flex justify-center gap-8 mb-10"
         >
           <div className="text-center">
-            <div className="text-3xl font-black text-white">{currentResult.tracks.length}</div>
+            <div className="text-3xl font-semibold text-white">{currentResult.tracks.length}</div>
             <div className="text-gray-500 text-sm">Tracks</div>
           </div>
           <div className="text-center">
-            <div className="text-3xl font-black text-white">{Math.round(currentResult.coverage)}%</div>
+            <div className="text-3xl font-semibold text-white">{Math.round(currentResult.coverage)}%</div>
             <div className="text-gray-500 text-sm">Coverage</div>
           </div>
           <div className="text-center">
-            <div className="text-3xl font-black text-white capitalize">{currentResult.mode}</div>
+            <div className="text-3xl font-semibold text-white capitalize">{currentResult.mode}</div>
             <div className="text-gray-500 text-sm">Mode</div>
           </div>
         </motion.div>
@@ -265,7 +265,7 @@ export default function Results({ result, onReset, onShared }: Props) {
             {copied ? 'Copied!' : 'Copy Result'}
           </button>
           <button onClick={() => setShowRegen(!showRegen)} className="btn-secondary">
-            🔄 Regenerate
+            Regenerate
           </button>
           <button onClick={handleShare} disabled={saving} className="btn-primary">
             {saving ? 'Saving...' : 'Share'}
@@ -283,7 +283,7 @@ export default function Results({ result, onReset, onShared }: Props) {
             className="flex justify-center mb-6"
           >
             <button onClick={handleCopyLink} className="btn-secondary text-sm">
-              {copiedLink ? 'Link Copied!' : '🔗 Copy Playlist Link'}
+              {copiedLink ? 'Link Copied!' : 'Copy Playlist Link'}
             </button>
           </motion.div>
         )}

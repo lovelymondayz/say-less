@@ -11,7 +11,7 @@ export default function Toaster() {
   return (
     <div className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2" role="status" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className={`${colors[t.type]} rounded-lg px-4 py-2 text-sm text-white shadow-lg`}>
+        <div key={t.id} className={`${colors[t.type]} rounded-lg px-4 py-2 text-sm text-white shadow-md`}>
           {t.message}
         </div>
       ))}

@@ -12,11 +12,11 @@
 
 @layer components {
   .glass {
-    @apply bg-dark-700/60 backdrop-blur-xl border border-white/10 rounded-2xl;
+    @apply bg-dark-700  border border-white/10 rounded-2xl;
   }
   
   .btn-primary {
-    @apply bg-spotify hover:bg-green-400 text-black font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-spotify/30;
+    @apply bg-spotify hover:bg-spotify/90 text-black font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 hover:shadow-md hover:shadow-spotify/30;
   }
   
   .btn-secondary {

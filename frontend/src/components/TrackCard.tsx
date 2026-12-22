@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Track } from '../lib/types'
 import { searchTrack, regeneratePlaylist } from '../lib/api'
+import { Music } from 'lucide-react'
 
 interface Props {
   track: Track
@@ -116,7 +117,7 @@ export default function TrackCard({ track, index, onReplace, reconstructed }: Pr
         onMouseEnter={() => setShowControls(true)}
         onMouseLeave={() => setShowControls(false)}
       >
-        <div className="text-2xl font-black text-gray-600 w-8 text-center">
+        <div className="text-2xl font-semibold text-gray-500 w-8 text-center">
           {index + 1}
         </div>
 
@@ -125,7 +126,7 @@ export default function TrackCard({ track, index, onReplace, reconstructed }: Pr
             <img src={track.image_url} alt={track.album} className="w-full h-full object-cover rounded-lg" />
           ) : (
             <div className="w-full h-full bg-dark-500 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">🎵</span>
+              <span className="text-2xl"><Music size={24} strokeWidth={1.5} aria-hidden="true" /></span>
             </div>
           )}
         </div>

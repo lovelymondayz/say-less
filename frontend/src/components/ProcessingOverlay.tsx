@@ -1,13 +1,14 @@
 import { motion, AnimatePresence } from 'framer-motion'
+import { Headphones, Music, Search } from 'lucide-react'
 
 interface Props {
   visible: boolean
 }
 
 const steps = [
-  { text: 'Finding songs that understand you...', icon: '🔍' },
-  { text: 'Rearranging your thoughts into music...', icon: '🎵' },
-  { text: 'Building your perfect playlist...', icon: '🎧' },
+  { text: 'Finding songs that understand you...', icon: Search },
+  { text: 'Rearranging your thoughts into music...', icon: Music },
+  { text: 'Building your perfect playlist...', icon: Headphones },
 ]
 
 export default function ProcessingOverlay({ visible }: Props) {
@@ -18,7 +19,7 @@ export default function ProcessingOverlay({ visible }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-dark-900/90 backdrop-blur-sm z-50 flex items-center justify-center"
+          className="fixed inset-0 bg-dark-900/90  z-50 flex items-center justify-center"
         >
           <div className="text-center">
             <motion.div
@@ -33,7 +34,7 @@ export default function ProcessingOverlay({ visible }: Props) {
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
               </div>
-              <h2 className="text-3xl font-black text-white mb-2">Say Less</h2>
+              <h2 className="text-3xl font-semibold text-white mb-2">Say Less</h2>
               <p className="text-gray-400 text-sm">Type it. We'll playlist it.</p>
             </motion.div>
 
@@ -46,7 +47,7 @@ export default function ProcessingOverlay({ visible }: Props) {
                   transition={{ delay: i * 0.6 }}
                   className="flex items-center gap-3 text-gray-300"
                 >
-                  <span className="text-xl">{step.icon}</span>
+                  <span className="text-xl"><step.icon size={20} strokeWidth={1.5} aria-hidden="true" /></span>
                   <span className="text-sm">{step.text}</span>
                 </motion.div>
               ))}

@@ -120,7 +120,7 @@ export default function Landing({ onGenerated }: Props) {
           className="relative z-10 text-center max-w-3xl mx-auto"
         >
           <motion.h1
-            className="text-6xl md:text-8xl font-black text-white mb-6 tracking-tight"
+            className="text-6xl md:text-8xl font-semibold text-white mb-6 tracking-tight"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -154,7 +154,7 @@ export default function Landing({ onGenerated }: Props) {
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 placeholder={typingText || EXAMPLES[placeholderIndex]}
-                className="w-full bg-dark-700/80 backdrop-blur-sm border border-white/20 rounded-2xl px-8 py-6 text-xl md:text-2xl text-white placeholder-gray-500 focus:outline-none input-glow transition-all"
+                className="w-full bg-dark-700/80  border border-white/20 rounded-2xl px-8 py-6 text-xl md:text-2xl text-white placeholder-gray-500 focus:outline-none input-glow transition-all"
               />
               {/* Blinking cursor overlay */}
               {typingText && (
@@ -193,9 +193,9 @@ export default function Landing({ onGenerated }: Props) {
             transition={{ delay: 0.9 }}
           >
             {[
-              { id: 'exact', label: '🎯 Exact', desc: 'Close matches only' },
-              { id: 'smart', label: '🧠 Smart', desc: 'Balanced (default)' },
-              { id: 'chaos', label: '🌪️ Chaos', desc: 'Fun & unexpected' },
+              { id: 'exact', label: 'Exact', desc: 'Close matches only' },
+              { id: 'smart', label: 'Smart', desc: 'Balanced (default)' },
+              { id: 'chaos', label: 'Chaos', desc: 'Fun & unexpected' },
             ].map((m) => (
               <button
                 key={m.id}
@@ -203,7 +203,7 @@ export default function Landing({ onGenerated }: Props) {
                 className={`px-5 py-3 rounded-xl border transition-all ${
                   mode === m.id
                     ? 'bg-spotify/20 border-spotify text-spotify'
-                    : 'bg-dark-700/60 border-white/10 text-gray-400 hover:text-white'
+                    : 'bg-dark-700 border-white/10 text-gray-400 hover:text-white'
                 }`}
               >
                 <div className="font-medium">{m.label}</div>

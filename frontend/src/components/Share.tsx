@@ -57,7 +57,7 @@ export default function Share({ shareID, onReset }: Props) {
     <div className="min-h-screen py-12 px-4">
       <div className="max-w-3xl mx-auto">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-black text-white mb-4">
+          <h2 className="text-4xl md:text-5xl font-semibold text-white mb-4">
             Someone said it. Spotify played it.
           </h2>
         </motion.div>
@@ -81,7 +81,7 @@ export default function Share({ shareID, onReset }: Props) {
           <div className="relative z-10 text-center">
             <div className="text-sm text-gray-400 mb-2">I typed:</div>
             <div className="text-2xl md:text-3xl font-bold text-white mb-4">"{result.original_text}"</div>
-            <div className="text-sm text-spotify mb-2">🎧 And Spotify said:</div>
+            <div className="text-sm text-spotify mb-2">And Spotify said:</div>
             <div className="text-2xl md:text-3xl font-bold text-spotify mb-4">{result.reconstructed}</div>
             
             <div className="flex justify-center gap-6 text-sm text-gray-400">
@@ -108,7 +108,7 @@ export default function Share({ shareID, onReset }: Props) {
           className="flex flex-col sm:flex-row justify-center gap-4">
           <button onClick={onReset} className="btn-primary">Try It Yourself →</button>
           <button onClick={handleCopyLink} className="btn-secondary">
-            {copiedLink ? 'Link Copied!' : '🔗 Copy Link'}
+            {copiedLink ? 'Link Copied!' : 'Copy Link'}
           </button>
         </motion.div>
       </div>
