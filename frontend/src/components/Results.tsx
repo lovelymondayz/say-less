@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { GenerateResult, Track } from '../lib/types'
 import TrackCard from './TrackCard'
 import { saveShare, spotifyLogin, createPlaylist, regeneratePlaylist } from '../lib/api'
+import { toast } from '../lib/toast'
 
 interface Props {
   result: GenerateResult
@@ -66,7 +67,7 @@ export default function Results({ result, onReset, onShared }: Props) {
       setShareID(share_id)
       onShared(share_id)
     } catch (e) {
-      alert('Failed to save share')
+      toast.error('Failed to save share')
     } finally {
       setSaving(false)
     }
@@ -97,7 +98,7 @@ export default function Results({ result, onReset, onShared }: Props) {
       const url = await spotifyLogin()
       window.location.href = url
     } catch (e) {
-      alert('Failed to initiate Spotify login')
+      toast.error('Failed to initiate Spotify login')
     }
   }
 
@@ -111,7 +112,7 @@ export default function Results({ result, onReset, onShared }: Props) {
       const pl = await createPlaylist(token, 'Say Less — ' + currentResult.original_text, trackIDs)
       window.open(pl.url, '_blank')
     } catch (e: any) {
-      alert(e.message)
+      toast.error(e.message)
     }
   }
 
@@ -125,7 +126,7 @@ export default function Results({ result, onReset, onShared }: Props) {
       setShowReconstructed(false)
       setTimeout(() => setShowReconstructed(true), 200)
     } catch (e: any) {
-      alert(e.message)
+      toast.error(e.message)
     } finally {
       setRegening(false)
     }
