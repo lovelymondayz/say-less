@@ -35,10 +35,9 @@ services:
     env_file:
       - ./backend/.env
     ports:
-      - "5437:5432"
+      - "127.0.0.1:5437:5432"
     environment:
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=${DB_PASSWORD}
       - POSTGRES_DB=sayless
     volumes:
       - sayless-data:/var/lib/postgresql/data
