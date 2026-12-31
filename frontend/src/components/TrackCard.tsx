@@ -1,185 +1,149 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useRef, useState } from 'react'
+import { ExternalLink, Music, Shuffle } from 'lucide-react'
+import { searchTrack } from '../lib/api'
+import { matchTypeOf } from '../lib/sentence'
 import { Track } from '../lib/types'
-import { searchTrack, regeneratePlaylist } from '../lib/api'
-import { Music } from 'lucide-react'
 
 interface Props {
   track: Track
   index: number
-  onReplace: (track: Track) => void
-  reconstructed?: string
+  /** The part of the sentence this song stands for, as typed. */
+  phrase: string
+  /** Without it the row is read-only, as on a shared page. */
+  onReplace?: (track: Track) => void
 }
 
-const matchColors: Record<string, string> = {
-  exact: 'bg-green-500/20 text-green-400 border-green-500/30',
-  phrase: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  partial: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-  semantic: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-  word: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
+const MATCH: Record<Track['match_type'], string> = {
+  exact: 'exact title',
+  phrase: 'close title',
+  partial: 'loose match',
+  semantic: 'interpretation',
+  word: 'one word',
 }
 
-const matchLabels: Record<string, string> = {
-  exact: 'Exact',
-  phrase: 'Phrase',
-  partial: 'Partial',
-  semantic: 'Interpretation',
-  word: 'Word',
+const MAX_OTHERS = 5
+
+function Cover({ url, className }: { url: string; className: string }) {
+  return url ? (
+    <img src={url} alt="" loading="lazy" className={`shrink-0 rounded-md bg-surface-alt object-cover ${className}`} />
+  ) : (
+    <span className={`flex shrink-0 items-center justify-center rounded-md bg-surface-alt text-text-muted ${className}`}>
+      <Music size={20} strokeWidth={1.5} aria-hidden="true" />
+    </span>
+  )
 }
 
-export default function TrackCard({ track, index, onReplace, reconstructed }: Props) {
-  const [showControls, setShowControls] = useState(false)
-  const [replacing, setReplacing] = useState(false)
-  const [alternatives, setAlternatives] = useState<Track[]>([])
-  const [showAlt, setShowAlt] = useState(false)
-  const [searching, setSearching] = useState(false)
-  const [regenerating, setRegenerating] = useState(false)
+export default function TrackCard({ track, index, phrase, onReplace }: Props) {
+  const [open, setOpen] = useState(false)
+  const [others, setOthers] = useState<Track[] | 'loading' | 'failed'>('loading')
+  const swapButton = useRef<HTMLButtonElement>(null)
 
-  const handleReplace = async () => {
-    setReplacing(true)
-    setShowAlt(true)
-    setAlternatives((await findOthers()).slice(0, 1))
-    setReplacing(false)
-  }
-
-  const handleSearch = async () => {
-    setSearching(true)
-    setShowAlt(true)
-    setAlternatives((await findOthers()).slice(0, 5))
-    setSearching(false)
-  }
-
-  const findOthers = async (): Promise<Track[]> => {
+  const handleSwap = async () => {
+    if (open) {
+      setOpen(false)
+      return
+    }
+    setOpen(true)
+    setOthers('loading')
     try {
       const found = await searchTrack(track.matched_phrase)
-      return found
-        .filter((t) => t.id !== track.id)
-        .map((t) => ({ ...t, match_type: 'phrase', matched_phrase: track.matched_phrase }))
+      setOthers(
+        found
+          .filter((t) => t.id !== track.id)
+          .slice(0, MAX_OTHERS)
+          .map((t) => ({
+            ...t,
+            matched_phrase: track.matched_phrase,
+            match_type: matchTypeOf(track.matched_phrase, t.title),
+          })),
+      )
     } catch {
-      return []
+      setOthers('failed')
     }
   }
 
-  const handleRegenerate = async () => {
-    setRegenerating(true)
-    try {
-      const newResult = await regeneratePlaylist(track.matched_phrase, 'smart')
-      if (newResult.tracks.length > 0) onReplace(newResult.tracks[0])
-    } catch (e) {
-      console.error('Regenerate failed:', e)
-    } finally {
-      setRegenerating(false)
-    }
-  }
-
-  const handleSelectAlt = (alt: Track) => {
-    onReplace(alt)
-    setShowAlt(false)
-    setAlternatives([])
+  const choose = (other: Track) => {
+    onReplace?.(other)
+    setOpen(false)
+    swapButton.current?.focus()
   }
 
   return (
-    <>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.1 }}
-        className="glass p-4 flex items-center gap-4 hover:bg-dark-600/60 transition-all group relative"
-        onMouseEnter={() => setShowControls(true)}
-        onMouseLeave={() => setShowControls(false)}
-      >
-        <div className="text-2xl font-semibold text-gray-500 w-8 text-center">
+    <li
+      id={`song-${index + 1}`}
+      tabIndex={-1}
+      className="border-b border-border py-4 outline-none transition-colors duration-base focus:bg-surface"
+    >
+      <div className="flex items-start gap-3 md:gap-6">
+        <span aria-hidden="true" className="w-6 shrink-0 pt-1 text-right font-semibold tabular-nums text-primary">
           {index + 1}
-        </div>
-
-        <div className="relative w-16 h-16 flex-shrink-0">
-          {track.image_url ? (
-            <img src={track.image_url} alt={track.album} className="w-full h-full object-cover rounded-lg" />
-          ) : (
-            <div className="w-full h-full bg-dark-500 rounded-lg flex items-center justify-center">
-              <span className="text-2xl"><Music size={24} strokeWidth={1.5} aria-hidden="true" /></span>
-            </div>
-          )}
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <h3 className="text-white font-semibold truncate">{track.title}</h3>
-          <p className="text-gray-400 text-sm truncate">{track.artist}</p>
-          <p className="text-gray-500 text-xs truncate">{track.album}</p>
-        </div>
-
-        <div className="flex-shrink-0 text-right">
-          <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium border ${
-            matchColors[track.match_type] || matchColors.word
-          }`}>
-            {matchLabels[track.match_type] || 'Word'}
-          </span>
-          <div className="text-gray-500 text-xs mt-1">
-            {Math.round(track.match_score)}% match
+        </span>
+        <Cover url={track.image_url} className="h-14 w-14 md:h-16 md:w-16" />
+        <div className="min-w-0 flex-1 md:flex md:items-start md:gap-6">
+          <div className="min-w-0 flex-1">
+            <h3 className="break-words font-display text-xl md:text-2xl">{track.title}</h3>
+            <p className="break-words text-sm">{track.artist}</p>
+            <p className="mt-1 break-words text-sm text-text-muted">
+              for "{phrase}", {MATCH[track.match_type] ?? MATCH.partial}
+            </p>
+          </div>
+          <div className="-ml-3 mt-1 flex flex-wrap md:ml-0 md:mt-0">
+            <a
+              href={`https://open.spotify.com/track/${encodeURIComponent(track.id)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${track.title} in Spotify`}
+              className="btn-row"
+            >
+              <ExternalLink size={20} strokeWidth={1.5} aria-hidden="true" />
+              Spotify
+            </a>
+            {onReplace && (
+              <button
+                ref={swapButton}
+                type="button"
+                onClick={handleSwap}
+                aria-expanded={open}
+                aria-label={`Swap ${track.title}`}
+                className="btn-row"
+              >
+                <Shuffle size={20} strokeWidth={1.5} aria-hidden="true" />
+                Swap
+              </button>
+            )}
           </div>
         </div>
+      </div>
 
-        {/* Per-track controls */}
-        <AnimatePresence>
-          {showControls && (
-            <motion.div
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 10 }}
-              className="absolute right-4 top-full mt-2 flex gap-2 z-10"
-            >
-              <button
-                onClick={handleReplace}
-                className="px-3 py-1 bg-dark-600 hover:bg-dark-500 border border-white/10 rounded-full text-xs text-gray-300 hover:text-white transition-all"
-              >
-                {replacing ? '...' : 'Replace'}
-              </button>
-              <button
-                onClick={handleSearch}
-                className="px-3 py-1 bg-dark-600 hover:bg-dark-500 border border-white/10 rounded-full text-xs text-gray-300 hover:text-white transition-all"
-              >
-                {searching ? '...' : 'Search'}
-              </button>
-              <button
-                onClick={handleRegenerate}
-                className="px-3 py-1 bg-dark-600 hover:bg-dark-500 border border-white/10 rounded-full text-xs text-gray-300 hover:text-white transition-all"
-              >
-                {regenerating ? '...' : 'Regenerate'}
-              </button>
-            </motion.div>
+      {open && (
+        <div className="mt-3 rounded-lg bg-surface-alt p-2 md:ml-12" aria-live="polite">
+          {others === 'loading' ? (
+            <p className="p-2 text-sm">Looking for other songs</p>
+          ) : others === 'failed' ? (
+            <p className="p-2 text-sm">The search did not finish. Close this and try again.</p>
+          ) : others.length === 0 ? (
+            <p className="p-2 text-sm">Spotify has no other song for "{phrase}".</p>
+          ) : (
+            <ul aria-label={`Other songs for "${phrase}"`}>
+              {others.map((other) => (
+                <li key={other.id}>
+                  <button
+                    type="button"
+                    onClick={() => choose(other)}
+                    className="flex min-h-14 w-full items-center gap-3 rounded-md p-2 text-left transition-colors duration-fast hover:bg-surface"
+                  >
+                    <Cover url={other.image_url} className="h-10 w-10" />
+                    <span className="min-w-0">
+                      <span className="block break-words font-semibold">{other.title}</span>
+                      <span className="block break-words text-sm text-text-muted">{other.artist}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
-        </AnimatePresence>
-      </motion.div>
-
-      {/* Alternatives dropdown */}
-      <AnimatePresence>
-        {showAlt && alternatives.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="glass p-3 ml-12 mr-4"
-          >
-            <p className="text-gray-400 text-xs mb-2">Click to replace:</p>
-            {alternatives.map((alt) => (
-              <div
-                key={alt.id}
-                onClick={() => handleSelectAlt(alt)}
-                className="flex items-center gap-3 p-2 hover:bg-dark-600/60 rounded-lg cursor-pointer transition-all"
-              >
-                {alt.image_url && (
-                  <img src={alt.image_url} alt={alt.album} className="w-10 h-10 rounded object-cover" />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-white text-sm truncate">{alt.title}</p>
-                  <p className="text-gray-400 text-xs truncate">{alt.artist}</p>
-                </div>
-                <span className="text-gray-500 text-xs">{Math.round(alt.match_score)}%</span>
-              </div>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+        </div>
+      )}
+    </li>
   )
 }

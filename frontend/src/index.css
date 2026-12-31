@@ -1,29 +1,69 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('/fonts/inter-latin-wght.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Young Serif';
+  src: url('/fonts/young-serif-latin-ext.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20C0;
+}
+
+@font-face {
+  font-family: 'Young Serif';
+  src: url('/fonts/young-serif-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122;
+}
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-dark-900 text-white font-sans antialiased;
+    @apply bg-bg font-sans text-text antialiased;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-primary;
   }
 }
 
 @layer components {
-  .glass {
-    @apply bg-dark-700  border border-white/10 rounded-2xl;
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold transition-colors duration-fast disabled:cursor-not-allowed;
   }
-  
+
   .btn-primary {
-    @apply bg-spotify hover:bg-spotify/90 text-black font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 hover:shadow-md hover:shadow-spotify/30;
+    @apply bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active disabled:bg-surface-alt disabled:text-text-muted;
   }
-  
-  .btn-secondary {
-    @apply bg-dark-600 hover:bg-dark-500 text-white font-medium py-3 px-6 rounded-full transition-all duration-200 border border-white/10;
+
+  .btn-outline {
+    @apply border border-border-strong text-text hover:border-primary hover:bg-surface active:bg-surface-alt disabled:text-text-muted;
   }
-  
-  .input-glow {
-    @apply focus:ring-2 focus:ring-spotify/50 focus:border-spotify;
+
+  /* Small text buttons inside a song row. */
+  .btn-row {
+    @apply inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-text-muted transition-colors duration-fast hover:bg-surface-alt hover:text-text;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
   }
 }

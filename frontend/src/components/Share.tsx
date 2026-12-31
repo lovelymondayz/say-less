@@ -1,8 +1,11 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
 import { getShare } from '../lib/api'
+import { copyText } from '../lib/copy'
+import { cutSentence } from '../lib/sentence'
 import { SharedResult } from '../lib/types'
-import TrackCard from './TrackCard'
+import Page from './Page'
+import Sentence from './Sentence'
+import TrackList from './TrackList'
 
 interface Props {
   shareID: string
@@ -11,107 +14,77 @@ interface Props {
 
 export default function Share({ shareID, onReset }: Props) {
   const [result, setResult] = useState<SharedResult | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [copiedLink, setCopiedLink] = useState(false)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading')
 
   useEffect(() => {
-    const fetchShare = async () => {
-      try {
-        const data = await getShare(shareID)
+    let current = true
+    setStatus('loading')
+    getShare(shareID)
+      .then((data) => {
+        if (!current) return
         setResult(data)
-      } catch (e) {
-        setError('Share not found')
-      } finally {
-        setLoading(false)
-      }
+        setStatus(data ? 'ready' : 'missing')
+      })
+      .catch(() => current && setStatus('failed'))
+    return () => {
+      current = false
     }
-    fetchShare()
   }, [shareID])
 
-  const handleCopyLink = () => {
-    const url = `${window.location.origin}/s/${shareID}`
-    navigator.clipboard.writeText(url)
-    setCopiedLink(true)
-    setTimeout(() => setCopiedLink(false), 2000)
-  }
-
-  if (loading) {
+  if (status === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-white text-xl">Loading...</div>
-      </div>
+      <Page onHome={onReset}>
+        <div role="status">
+          <span className="sr-only">Loading the playlist</span>
+          <div className="h-16 max-w-2xl animate-pulse rounded-md bg-surface" />
+          <div className="mt-8 h-64 animate-pulse rounded-md bg-surface" />
+        </div>
+      </Page>
     )
   }
 
-  if (error || !result) {
+  if (!result) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center">
-        <div className="text-red-400 text-xl mb-4">{error || 'Not found'}</div>
-        <button onClick={onReset} className="btn-secondary">← Back to Home</button>
-      </div>
+      <Page onHome={onReset}>
+        <h1 className="font-display text-4xl">
+          {status === 'missing' ? 'This link leads nowhere' : 'The playlist did not load'}
+        </h1>
+        <p className="mt-4 max-w-prose text-text-muted">
+          {status === 'missing'
+            ? 'There is no playlist at this address. Check that you copied the whole link.'
+            : 'Reload the page to try again.'}
+        </p>
+        <button onClick={onReset} className="btn btn-primary mt-6">
+          Type a sentence
+        </button>
+      </Page>
     )
   }
+
+  const { original_text: sentence, tracks } = result
+  const segments = cutSentence(sentence, tracks)
 
   return (
-    <div className="min-h-screen py-12 px-4">
-      <div className="max-w-3xl mx-auto">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-semibold text-white mb-4">
-            Someone said it. Spotify played it.
-          </h2>
-        </motion.div>
-
-        {/* Share card / collage */}
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }} className="glass p-8 mb-8 relative overflow-hidden">
-          {/* Background collage of album art */}
-          <div className="absolute inset-0 opacity-20">
-            <div className="grid grid-cols-4 gap-1 h-full">
-              {result.tracks.slice(0, 8).map((track, i) => (
-                <div key={i} className="bg-dark-500 relative overflow-hidden">
-                  {track.image_url && (
-                    <img src={track.image_url} alt="" className="w-full h-full object-cover blur-sm" />
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-          
-          <div className="relative z-10 text-center">
-            <div className="text-sm text-gray-400 mb-2">I typed:</div>
-            <div className="text-2xl md:text-3xl font-bold text-white mb-4">"{result.original_text}"</div>
-            <div className="text-sm text-spotify mb-2">And Spotify said:</div>
-            <div className="text-2xl md:text-3xl font-bold text-spotify mb-4">{result.reconstructed}</div>
-            
-            <div className="flex justify-center gap-6 text-sm text-gray-400">
-              <span>{result.tracks.length} tracks</span>
-              <span>•</span>
-              <span>{Math.round(result.coverage)}% coverage</span>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Track list */}
-        <div className="space-y-3 mb-10">
-          {result.tracks.map((track, i) => <TrackCard key={track.id} track={track} index={i} onReplace={() => {}} />)}
-        </div>
-
-        {result.caption && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
-            className="text-center mb-10">
-            <p className="text-gray-400 italic text-lg">"{result.caption}"</p>
-          </motion.div>
-        )}
-
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}
-          className="flex flex-col sm:flex-row justify-center gap-4">
-          <button onClick={onReset} className="btn-primary">Try It Yourself →</button>
-          <button onClick={handleCopyLink} className="btn-secondary">
-            {copiedLink ? 'Link Copied!' : 'Copy Link'}
-          </button>
-        </motion.div>
+    <Page onHome={onReset}>
+      <p className="mb-4 text-text-muted">Someone typed</p>
+      <Sentence text={sentence} segments={segments} />
+      <p className="mt-8 text-text-muted">
+        and got {tracks.length === 1 ? '1 song' : `${tracks.length} songs`}. {Math.round(result.coverage)}% of the words
+        are in {tracks.length === 1 ? 'its title' : 'their titles'}.
+      </p>
+      <TrackList tracks={tracks} segments={segments} />
+      {result.caption && <p className="mt-8 font-display text-xl">{result.caption}</p>}
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <button onClick={onReset} className="btn btn-primary">
+          Type your own sentence
+        </button>
+        <button
+          onClick={() => copyText(`${window.location.origin}/s/${shareID}`, 'Link copied')}
+          className="btn btn-outline"
+        >
+          Copy link
+        </button>
       </div>
-    </div>
+    </Page>
   )
 }

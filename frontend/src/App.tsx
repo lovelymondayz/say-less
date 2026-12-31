@@ -1,5 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect } from 'react'
 import Landing from './components/Landing'
 import Results from './components/Results'
 import Share from './components/Share'
@@ -59,7 +58,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-dark-900">
+    <>
       {view === 'landing' && <Landing onGenerated={handleGenerated} />}
       {view === 'results' && result && (
         <Results result={result} onReset={handleReset} onShared={handleShared} />
@@ -67,7 +66,7 @@ function App() {
       {view === 'share' && shareID && (
         <Share shareID={shareID} onReset={handleReset} />
       )}
-    </div>
+    </>
   )
 }
 

@@ -1,17 +1,21 @@
 import { useToastStore } from '../lib/toast'
 
 const colors = {
-  success: 'bg-emerald-600',
-  error: 'bg-red-600',
-  info: 'bg-slate-700',
+  success: 'border-success',
+  error: 'border-danger',
+  info: 'border-border-strong',
 } as const
 
 export default function Toaster() {
   const toasts = useToastStore((s) => s.toasts)
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2" role="status" aria-live="polite">
+    <div
+      className="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 sm:left-auto sm:max-w-sm"
+      role="status"
+      aria-live="polite"
+    >
       {toasts.map((t) => (
-        <div key={t.id} className={`${colors[t.type]} rounded-lg px-4 py-2 text-sm text-white shadow-md`}>
+        <div key={t.id} className={`animate-enter rounded-lg border bg-surface-alt px-4 py-3 text-sm ${colors[t.type]}`}>
           {t.message}
         </div>
       ))}
