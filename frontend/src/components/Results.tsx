@@ -110,7 +110,7 @@ export default function Results({ result, onReset, onShared }: Props) {
     try {
       const trackIDs = currentResult.tracks.map(t => t.id)
       const pl = await createPlaylist(token, 'Say Less — ' + currentResult.original_text, trackIDs)
-      window.open(pl.url, '_blank')
+      window.open(pl.playlist_url, '_blank')
     } catch (e: any) {
       toast.error(e.message)
     }
@@ -120,7 +120,11 @@ export default function Results({ result, onReset, onShared }: Props) {
     setRegening(true)
     setShowRegen(false)
     try {
-      const newResult = await regeneratePlaylist(currentResult.original_text, currentResult.mode, strategy)
+      const newResult = await regeneratePlaylist(
+        currentResult.original_text,
+        // The backend knows three modes and no strategies.
+        strategy === 'accurate' ? 'exact' : strategy === 'chaos' ? 'chaos' : 'smart',
+      )
       setCurrentResult(newResult)
       setRevealedPhrases([])
       setShowReconstructed(false)

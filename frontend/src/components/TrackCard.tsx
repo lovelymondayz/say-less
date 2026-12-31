@@ -38,62 +38,33 @@ export default function TrackCard({ track, index, onReplace, reconstructed }: Pr
   const handleReplace = async () => {
     setReplacing(true)
     setShowAlt(true)
-    // Search for alternatives
-    try {
-      const res = await searchTrack(track.matched_phrase, 'smart')
-      if (res.track && res.track.id !== track.id) {
-        setAlternatives([res.track])
-      } else {
-        setAlternatives([])
-      }
-    } catch (e) {
-      setAlternatives([])
-    } finally {
-      setReplacing(false)
-    }
+    setAlternatives((await findOthers()).slice(0, 1))
+    setReplacing(false)
   }
 
   const handleSearch = async () => {
     setSearching(true)
     setShowAlt(true)
+    setAlternatives((await findOthers()).slice(0, 5))
+    setSearching(false)
+  }
+
+  const findOthers = async (): Promise<Track[]> => {
     try {
-      // Search with different modes to get more alternatives
-      const modes = ['smart', 'chaos', 'exact']
-      const allTracks: Track[] = []
-      for (const mode of modes) {
-        try {
-          const res = await searchTrack(track.matched_phrase, mode)
-          if (res.track && res.track.id !== track.id) {
-            allTracks.push(res.track)
-          }
-        } catch (e) {
-          // ignore
-        }
-      }
-      // Deduplicate by ID
-      const seen = new Set<string>()
-      const unique = allTracks.filter(t => {
-        if (seen.has(t.id)) return false
-        seen.add(t.id)
-        return true
-      })
-      setAlternatives(unique.slice(0, 5))
-    } catch (e) {
-      setAlternatives([])
-    } finally {
-      setSearching(false)
+      const found = await searchTrack(track.matched_phrase)
+      return found
+        .filter((t) => t.id !== track.id)
+        .map((t) => ({ ...t, match_type: 'phrase', matched_phrase: track.matched_phrase }))
+    } catch {
+      return []
     }
   }
 
   const handleRegenerate = async () => {
     setRegenerating(true)
     try {
-      // Use the regenerate API with strategy "all" for this phrase
-      const newResult = await regeneratePlaylist(track.matched_phrase, 'smart', 'all')
-      if (newResult && newResult.tracks && newResult.tracks.length > 0) {
-        // Take the first track from the regenerated result
-        onReplace(newResult.tracks[0])
-      }
+      const newResult = await regeneratePlaylist(track.matched_phrase, 'smart')
+      if (newResult.tracks.length > 0) onReplace(newResult.tracks[0])
     } catch (e) {
       console.error('Regenerate failed:', e)
     } finally {

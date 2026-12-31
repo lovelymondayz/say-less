@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { getShare } from '../lib/api'
-import { GenerateResult } from '../lib/types'
+import { SharedResult } from '../lib/types'
 import TrackCard from './TrackCard'
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default function Share({ shareID, onReset }: Props) {
-  const [result, setResult] = useState<GenerateResult | null>(null)
+  const [result, setResult] = useState<SharedResult | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [copiedLink, setCopiedLink] = useState(false)

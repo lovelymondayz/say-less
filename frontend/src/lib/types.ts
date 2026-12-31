@@ -19,3 +19,6 @@ export interface GenerateResult {
   coverage: number
   caption: string
 }
+
+/** What a share link returns: no normalized text, plus the day it was made. */
+export type SharedResult = Omit<GenerateResult, 'normalized_text'> & { created_at: string }

@@ -1,12 +1,15 @@
-import { GenerateResult } from './types'
+import { GenerateResult, SharedResult, Track } from './types'
 
 const API_BASE = import.meta.env.VITE_API_BASE || ''
+
+/** Phones type a curly apostrophe, but the backend only expands "don't" with a straight one. */
+const straighten = (text: string) => text.replace(/[\u2018\u2019]/g, "'")
 
 export async function generatePlaylist(text: string, mode: string): Promise<GenerateResult> {
   const res = await fetch(`${API_BASE}/api/generate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, mode }),
+    body: JSON.stringify({ text: straighten(text), mode }),
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))
@@ -25,10 +28,14 @@ export async function saveShare(data: any): Promise<{ share_id: string; url: str
   return res.json()
 }
 
-export async function getShare(id: string): Promise<GenerateResult> {
+/** Resolves to null when there is no share with this id. */
+export async function getShare(id: string): Promise<SharedResult | null> {
   const res = await fetch(`${API_BASE}/api/share/${id}`)
-  if (!res.ok) throw new Error('Share not found')
-  return res.json()
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error('Failed to load share')
+  // The share endpoint calls the coverage "accuracy".
+  const { accuracy, ...share } = await res.json()
+  return { ...share, tracks: share.tracks ?? [], coverage: accuracy }
 }
 
 export async function spotifyLogin(): Promise<string> {
@@ -38,11 +45,11 @@ export async function spotifyLogin(): Promise<string> {
   return data.url
 }
 
-export async function createPlaylist(token: string, name: string, trackIDs: string[]): Promise<any> {
+export async function createPlaylist(token: string, name: string, trackIDs: string[]): Promise<{ playlist_url: string }> {
   const res = await fetch(`${API_BASE}/api/spotify/playlist`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, name, track_ids: trackIDs }),
+    headers: { 'Content-Type': 'application/json', 'X-Spotify-Token': token },
+    body: JSON.stringify({ name, track_ids: trackIDs }),
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))
@@ -51,21 +58,22 @@ export async function createPlaylist(token: string, name: string, trackIDs: stri
   return res.json()
 }
 
-export async function searchTrack(phrase: string, mode: string): Promise<any> {
+/** Songs for one phrase. They come without match type, score and phrase. */
+export async function searchTrack(phrase: string): Promise<Track[]> {
   const res = await fetch(`${API_BASE}/api/search-track`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phrase, mode }),
+    body: JSON.stringify({ query: phrase }),
   })
   if (!res.ok) throw new Error('Failed to search track')
-  return res.json()
+  return (await res.json()).tracks ?? []
 }
 
-export async function regeneratePlaylist(text: string, mode: string, strategy: string): Promise<GenerateResult> {
+export async function regeneratePlaylist(text: string, mode: string): Promise<GenerateResult> {
   const res = await fetch(`${API_BASE}/api/regenerate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, mode, strategy }),
+    body: JSON.stringify({ original_text: text, mode }),
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))
