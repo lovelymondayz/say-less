@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { regeneratePlaylist, saveShare, spotifyLogin, whyFailed } from '../lib/api'
+import { regeneratePlaylist, saveShare, whyFailed } from '../lib/api'
 import { copyText, songList } from '../lib/copy'
 import { MODES } from '../lib/modes'
 import { coverageOf, cutSentence } from '../lib/sentence'
@@ -21,7 +21,6 @@ export default function Results({ result, onReset, onShared }: Props) {
   const [regening, setRegening] = useState('')
   // Counts the searches, so that each new list enters once and a swap does not.
   const [round, setRound] = useState(0)
-  const [showSpotify, setShowSpotify] = useState(false)
 
   const { original_text: sentence, tracks } = current
   const segments = cutSentence(sentence, tracks)
@@ -53,14 +52,6 @@ export default function Results({ result, onReset, onShared }: Props) {
 
   const handleReplace = (index: number, track: Track) =>
     setCurrent({ ...current, tracks: tracks.map((t, i) => (i === index ? track : t)) })
-
-  const handleSpotifyLogin = async () => {
-    try {
-      window.location.href = await spotifyLogin()
-    } catch {
-      toast.error('Spotify sign-in did not open. Try again.')
-    }
-  }
 
   const modeSwitch = (
     <section aria-labelledby="modes" className="mt-12">
@@ -114,9 +105,6 @@ export default function Results({ result, onReset, onShared }: Props) {
             <button onClick={() => copyText(songList(sentence, tracks), 'Song list copied')} className="btn btn-outline">
               Copy song list
             </button>
-            <button onClick={() => setShowSpotify(!showSpotify)} aria-expanded={showSpotify} className="btn btn-outline">
-              Save to Spotify
-            </button>
             <button onClick={onReset} className="btn btn-outline">
               Type another sentence
             </button>
@@ -124,19 +112,6 @@ export default function Results({ result, onReset, onShared }: Props) {
           <p className="mt-3 text-sm text-text-muted">
             Anyone with the share link can read your sentence and see the songs.
           </p>
-
-          {showSpotify && (
-            <div className="mt-6 max-w-2xl rounded-xl border border-border bg-surface p-6">
-              <h2 className="text-lg font-semibold">Saving to Spotify is not finished yet</h2>
-              <p className="mt-2 text-text-muted">
-                You can sign in, but Spotify does not bring you back to this page, so we can't save the playlist for
-                you. For now, open the songs one by one or copy the song list.
-              </p>
-              <button onClick={handleSpotifyLogin} className="btn btn-outline mt-4">
-                Sign in to Spotify
-              </button>
-            </div>
-          )}
 
           {current.caption && (
             <section aria-labelledby="caption" className="mt-12">

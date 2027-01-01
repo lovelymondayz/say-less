@@ -110,3 +110,13 @@ func TestShareRoundTrip(t *testing.T) {
 		t.Errorf("open the share: %d %s", code, body)
 	}
 }
+
+// The callback printed the access and refresh token of the visitor.
+func TestThereIsNoSpotifySignIn(t *testing.T) {
+	r := testRouter(t, nil)
+	for path, method := range map[string]string{"/api/spotify/login": "GET", "/api/spotify/callback?code=x": "GET", "/api/spotify/playlist": "POST"} {
+		if code, _ := call(r, method, path, "{}", "203.0.113.9", ""); code != 404 {
+			t.Errorf("%s: got %d, want 404", path, code)
+		}
+	}
+}

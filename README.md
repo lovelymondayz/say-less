@@ -60,7 +60,7 @@ docker compose up -d --build
 |----------|---------|-------------|
 | PORT | 8086 | Backend port |
 | DATABASE_URL | postgres://... | DB connection |
-| JWT_SECRET | - | JWT signing key |
+| SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET | - | Spotify app for the song search |
 | AI_BASE_URL | https://9router.nousresearch.com/v1 | AI API base URL |
 | AI_MODEL | - | AI model name |
 

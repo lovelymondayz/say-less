@@ -45,26 +45,6 @@ export async function getShare(id: string): Promise<SharedResult | null> {
   return { ...share, tracks: share.tracks ?? [], coverage: accuracy }
 }
 
-export async function spotifyLogin(): Promise<string> {
-  const res = await fetch(`${API_BASE}/api/spotify/login`)
-  if (!res.ok) throw new Error('Failed to initiate login')
-  const data = await res.json()
-  return data.url
-}
-
-export async function createPlaylist(token: string, name: string, trackIDs: string[]): Promise<{ playlist_url: string }> {
-  const res = await fetch(`${API_BASE}/api/spotify/playlist`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Spotify-Token': token },
-    body: JSON.stringify({ name, track_ids: trackIDs }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    throw new Error(err.error || 'Failed to create playlist')
-  }
-  return res.json()
-}
-
 /** Songs for one phrase. They come without match type, score and phrase. */
 export async function searchTrack(phrase: string): Promise<Track[]> {
   const res = await fetch(`${API_BASE}/api/search-track`, {

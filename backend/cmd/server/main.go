@@ -87,9 +87,6 @@ func newRouter(container *models.Container) *gin.Engine {
 	r.POST("/api/search-track", middleware.PerMinute(30), h.SearchTrack)
 	r.POST("/api/share", h.SaveShare)
 	r.GET("/api/share/:id", h.GetShare)
-	r.GET("/api/spotify/login", h.SpotifyLogin)
-	r.GET("/api/spotify/callback", h.SpotifyCallback)
-	r.POST("/api/spotify/playlist", h.CreatePlaylist)
 
 	return r
 }

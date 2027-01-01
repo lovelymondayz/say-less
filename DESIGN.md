@@ -8,7 +8,7 @@ Inherits the fleet design system (`/root/hermes/meta/DESIGN.md`). This file reco
 - **Signature:** the user's own sentence, set large (`src/components/Sentence.tsx`). It is typed at that size, stays in place while the search runs, and becomes the heading of the playlist. Each part is underlined and numbered with the song that stands for it, and links to that song.
 - **Mark:** the decrescendo sign from sheet music, "play this more softly" (`src/components/Mark.tsx`, `public/favicon.svg`). `favicon.png` and `logo.png` are rendered from the SVG. Spotify's green and logo are not used as our own brand.
 - **Type:** Young Serif for the sentence, song titles and captions (`font-display`), Inter variable for the rest. Both self-hosted in `public/fonts` (OFL), no request to Google Fonts.
-- **Voice:** short and a little dry. Say what the search does. Do not promise saving to Spotify until the sign-in returns to the app.
+- **Voice:** short and a little dry. Say what the search does. Do not promise saving to Spotify before there is a sign-in that returns to the app; there is none now.
 - **Sibling:** spotify-playlist (VibeCheck) is light, navy and built on a cassette card. Say Less is dark, serif and has no card around its result. Keep them apart.
 
 ## Dark token set (opt-in)

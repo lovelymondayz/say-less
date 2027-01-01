@@ -22,9 +22,6 @@ Limits count per client address, and all requests together stay under 100 per mi
 | POST | `/api/search-track` | no | 30/min | `h.SearchTrack` |
 | POST | `/api/share` | no | 100/min | `h.SaveShare` |
 | GET | `/api/share/:id` | no | 100/min | `h.GetShare` |
-| GET | `/api/spotify/callback` | no | 100/min | `h.SpotifyCallback` |
-| GET | `/api/spotify/login` | no | 100/min | `h.SpotifyLogin` |
-| POST | `/api/spotify/playlist` | no | 100/min | `h.CreatePlaylist` |
 
 ## Errors
 Errors are JSON. The target shape (constitution 2.2) is:
