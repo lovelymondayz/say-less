@@ -2,6 +2,16 @@ import { GenerateResult, SharedResult, Track } from './types'
 
 const API_BASE = import.meta.env.VITE_API_BASE || ''
 
+/** The server refused the search and says why: too many in a minute, or too many words. */
+export class SearchRefused extends Error {}
+
+async function searchError(res: Response, fallback: string): Promise<Error> {
+  const { error } = await res.json().catch(() => ({ error: '' }))
+  return (res.status === 429 || res.status === 400) && error ? new SearchRefused(error) : new Error(error || fallback)
+}
+
+export const whyFailed = (err: unknown, fallback: string) => (err instanceof SearchRefused ? err.message : fallback)
+
 /** Phones type a curly apostrophe, but the backend only expands "don't" with a straight one. */
 const straighten = (text: string) => text.replace(/[\u2018\u2019]/g, "'")
 
@@ -11,10 +21,7 @@ export async function generatePlaylist(text: string, mode: string): Promise<Gene
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text: straighten(text), mode }),
   })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    throw new Error(err.error || 'Failed to generate playlist')
-  }
+  if (!res.ok) throw await searchError(res, 'Failed to generate playlist')
   return res.json()
 }
 
@@ -65,7 +72,7 @@ export async function searchTrack(phrase: string): Promise<Track[]> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: phrase }),
   })
-  if (!res.ok) throw new Error('Failed to search track')
+  if (!res.ok) throw await searchError(res, 'Failed to search track')
   return (await res.json()).tracks ?? []
 }
 
@@ -75,9 +82,6 @@ export async function regeneratePlaylist(text: string, mode: string): Promise<Ge
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ original_text: text, mode }),
   })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    throw new Error(err.error || 'Failed to regenerate')
-  }
+  if (!res.ok) throw await searchError(res, 'Failed to regenerate')
   return res.json()
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { regeneratePlaylist, saveShare, spotifyLogin } from '../lib/api'
+import { regeneratePlaylist, saveShare, spotifyLogin, whyFailed } from '../lib/api'
 import { copyText, songList } from '../lib/copy'
 import { MODES } from '../lib/modes'
 import { coverageOf, cutSentence } from '../lib/sentence'
@@ -44,8 +44,8 @@ export default function Results({ result, onReset, onShared }: Props) {
     try {
       setCurrent(await regeneratePlaylist(sentence, mode))
       setRound((n) => n + 1)
-    } catch {
-      toast.error('The search did not finish. Try again.')
+    } catch (err) {
+      toast.error(whyFailed(err, 'The search did not finish. Try again.'))
     } finally {
       setRegening('')
     }

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ExternalLink, Music, Shuffle } from 'lucide-react'
-import { searchTrack } from '../lib/api'
+import { searchTrack, whyFailed } from '../lib/api'
 import { matchTypeOf } from '../lib/sentence'
 import { Track } from '../lib/types'
 
@@ -35,7 +35,8 @@ function Cover({ url, className }: { url: string; className: string }) {
 
 export default function TrackCard({ track, index, phrase, onReplace }: Props) {
   const [open, setOpen] = useState(false)
-  const [others, setOthers] = useState<Track[] | 'loading' | 'failed'>('loading')
+  const [others, setOthers] = useState<Track[] | 'loading'>('loading')
+  const [problem, setProblem] = useState('')
   const swapButton = useRef<HTMLButtonElement>(null)
 
   const handleSwap = async () => {
@@ -45,6 +46,7 @@ export default function TrackCard({ track, index, phrase, onReplace }: Props) {
     }
     setOpen(true)
     setOthers('loading')
+    setProblem('')
     try {
       const found = await searchTrack(track.matched_phrase)
       setOthers(
@@ -57,8 +59,8 @@ export default function TrackCard({ track, index, phrase, onReplace }: Props) {
             match_type: matchTypeOf(track.matched_phrase, t.title),
           })),
       )
-    } catch {
-      setOthers('failed')
+    } catch (err) {
+      setProblem(whyFailed(err, 'The search did not finish. Close this and try again.'))
     }
   }
 
@@ -117,10 +119,10 @@ export default function TrackCard({ track, index, phrase, onReplace }: Props) {
 
       {open && (
         <div className="mt-3 rounded-lg bg-surface-alt p-2 md:ml-12" aria-live="polite">
-          {others === 'loading' ? (
+          {problem ? (
+            <p className="p-2 text-sm">{problem}</p>
+          ) : others === 'loading' ? (
             <p className="p-2 text-sm">Looking for other songs</p>
-          ) : others === 'failed' ? (
-            <p className="p-2 text-sm">The search did not finish. Close this and try again.</p>
           ) : others.length === 0 ? (
             <p className="p-2 text-sm">Spotify has no other song for "{phrase}".</p>
           ) : (

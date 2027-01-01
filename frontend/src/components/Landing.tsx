@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { generatePlaylist } from '../lib/api'
+import { generatePlaylist, whyFailed } from '../lib/api'
 import { MODES } from '../lib/modes'
 import { sentenceSize } from '../lib/sentence'
 import { GenerateResult } from '../lib/types'
@@ -52,8 +52,8 @@ export default function Landing({ onGenerated }: Props) {
     setError('')
     try {
       onGenerated(await generatePlaylist(text.trim(), mode))
-    } catch {
-      setError('The search did not finish. Try again, or try a shorter sentence.')
+    } catch (err) {
+      setError(whyFailed(err, 'The search did not finish. Try again, or try a shorter sentence.'))
       setLoading(false)
     }
   }

@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"strings"
@@ -39,7 +40,7 @@ type RegenerateRequest struct {
 }
 
 type SearchTrackRequest struct {
-	Query string `json:"query" binding:"required"`
+	Query string `json:"query" binding:"required,max=200"`
 }
 
 type GenerateResponse struct {
@@ -77,8 +78,24 @@ func (h *Handler) Generate(c *gin.Context) {
 		mode = matcher.ModeSmart
 	}
 
+	if tooLong(c, req.Text) {
+		return
+	}
+
 	resp := h.generateWithMode(req.Text, mode)
 	c.JSON(http.StatusOK, resp)
+}
+
+// maxWords bounds the Spotify searches of one request: n words cost up to n*(n+1)/2 of them.
+const maxWords = 20
+
+// tooLong answers the request itself when it returns true.
+func tooLong(c *gin.Context, text string) bool {
+	if len(matcher.SplitWords(matcher.Normalize(text))) <= maxWords {
+		return false
+	}
+	c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("That sentence is too long. Use at most %d words.", maxWords)})
+	return true
 }
 
 func (h *Handler) generateWithMode(text string, mode matcher.Mode) GenerateResponse {
@@ -280,6 +297,10 @@ func (h *Handler) Regenerate(c *gin.Context) {
 	mode := matcher.Mode(req.Mode)
 	if mode == "" {
 		mode = matcher.ModeSmart
+	}
+
+	if tooLong(c, req.OriginalText) {
+		return
 	}
 
 	resp := h.generateWithMode(req.OriginalText, mode)
