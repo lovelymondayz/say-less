@@ -48,8 +48,8 @@ var indonesianDict = map[string]string{
 	"SORE": "EVENING", "BESOK": "TOMORROW", "KEMARIN": "YESTERDAY", "MINGGU": "WEEK",
 	"BULAN": "MONTH", "TAHUN": "YEAR", "JAM": "HOUR", "MENIT": "MINUTE",
 	"DETIK": "SECOND",
-	"SAMA": "WITH", "SAYANG": "LOVE", "RINDU": "MISS", "KENANG": "REMEMBER",
-	"MANIS": "SWEET",
+	"SAMA":  "WITH", "SAYANG": "LOVE", "RINDU": "MISS", "KENANG": "REMEMBER",
+	"MANIS":   "SWEET",
 	"TENTANG": "ABOUT",
 }
 

@@ -89,10 +89,10 @@ func FindBestSegmentation(words []string, searcher func(string) ([]Track, float6
 	}
 
 	fullPhrase := strings.Join(words, " ")
-	
+
 	// Search the full phrase first to get a pool of results
 	poolTracks, _ := searcher(fullPhrase)
-	
+
 	// If full phrase search returned results, try to find one that covers everything
 	if len(poolTracks) > 0 {
 		for _, t := range poolTracks {
@@ -105,12 +105,12 @@ func FindBestSegmentation(words []string, searcher func(string) ([]Track, float6
 	// Progressive segmentation: try longest phrases first
 	// Search each unique phrase length once, collect all results
 	allResults := make(map[string][]Track)
-	
+
 	for length := len(words); length >= 1; length-- {
 		for start := 0; start <= len(words)-length; start++ {
 			end := start + length
 			phrase := strings.Join(words[start:end], " ")
-			
+
 			if _, searched := allResults[phrase]; !searched {
 				tracks, _ := searcher(phrase)
 				allResults[phrase] = tracks
@@ -120,36 +120,36 @@ func FindBestSegmentation(words []string, searcher func(string) ([]Track, float6
 
 	// DP to find best segmentation
 	n := len(words)
-	
+
 	type state struct {
 		score  float64
 		tracks []Track
 		used   map[string]bool
 	}
-	
+
 	dp := make([]state, n+1)
 	dp[0] = state{score: 0, tracks: nil, used: make(map[string]bool)}
-	
+
 	for i := 1; i <= n; i++ {
 		dp[i] = state{score: -1, used: make(map[string]bool)}
-		
+
 		for j := 0; j < i; j++ {
 			if dp[j].score < 0 {
 				continue
 			}
-			
+
 			phrase := strings.Join(words[j:i], " ")
 			tracks := allResults[phrase]
-			
+
 			for _, t := range tracks {
 				if dp[j].used[t.ID] {
 					continue
 				}
-				
+
 				// Score: phrase length bonus + match quality
 				phraseLen := i - j
 				lengthBonus := math.Pow(2.0, float64(phraseLen)) * 20.0
-				
+
 				// Check if track title actually contains the phrase
 				trackUpper := strings.ToUpper(t.Title)
 				if !strings.Contains(trackUpper, phrase) && !strings.Contains(phrase, trackUpper) {
@@ -169,20 +169,20 @@ func FindBestSegmentation(words []string, searcher func(string) ([]Track, float6
 						continue
 					}
 				}
-				
+
 				newScore := dp[j].score + lengthBonus + t.MatchScore
-				
+
 				if newScore > dp[i].score {
 					newTracks := make([]Track, len(dp[j].tracks))
 					copy(newTracks, dp[j].tracks)
 					newTracks = append(newTracks, t)
-					
+
 					newUsed := make(map[string]bool)
 					for k, v := range dp[j].used {
 						newUsed[k] = v
 					}
 					newUsed[t.ID] = true
-					
+
 					dp[i] = state{
 						score:  newScore,
 						tracks: newTracks,
@@ -192,11 +192,11 @@ func FindBestSegmentation(words []string, searcher func(string) ([]Track, float6
 			}
 		}
 	}
-	
+
 	if dp[n].score >= 0 {
 		return dp[n].tracks
 	}
-	
+
 	// Fallback: return whatever we have
 	return dp[n].tracks
 }
@@ -204,11 +204,11 @@ func FindBestSegmentation(words []string, searcher func(string) ([]Track, float6
 func coversFullMessage(title, message string) bool {
 	titleUpper := strings.ToUpper(title)
 	msgUpper := strings.ToUpper(message)
-	
+
 	if strings.Contains(titleUpper, msgUpper) {
 		return true
 	}
-	
+
 	msgWords := strings.Fields(msgUpper)
 	matched := 0
 	for _, mw := range msgWords {
@@ -226,12 +226,12 @@ func FindOptimalSegmentation(words []string, searcher func(string) ([]Track, flo
 func FindOptimalExact(words []string, searcher func(string) ([]Track, float64), mode Mode) []Track {
 	fullPhrase := strings.Join(words, " ")
 	tracks, _ := searcher(fullPhrase)
-	
+
 	for _, t := range tracks {
 		if strings.Contains(strings.ToUpper(t.Title), fullPhrase) {
 			return []Track{t}
 		}
 	}
-	
+
 	return FindBestSegmentation(words, searcher, mode)
 }

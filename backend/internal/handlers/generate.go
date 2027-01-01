@@ -33,8 +33,8 @@ type GenerateRequest struct {
 }
 
 type RegenerateRequest struct {
-	OriginalText string `json:"original_text"`
-	Mode         string `json:"mode"`
+	OriginalText string   `json:"original_text"`
+	Mode         string   `json:"mode"`
 	ExcludeIDs   []string `json:"exclude_ids"`
 }
 
@@ -43,22 +43,22 @@ type SearchTrackRequest struct {
 }
 
 type GenerateResponse struct {
-	OriginalText   string        `json:"original_text"`
-	NormalizedText string        `json:"normalized_text"`
-	Mode           string        `json:"mode"`
+	OriginalText   string          `json:"original_text"`
+	NormalizedText string          `json:"normalized_text"`
+	Mode           string          `json:"mode"`
 	Tracks         []matcher.Track `json:"tracks"`
-	Reconstructed  string        `json:"reconstructed"`
-	Coverage       float64       `json:"coverage"`
-	Caption        string        `json:"caption"`
+	Reconstructed  string          `json:"reconstructed"`
+	Coverage       float64         `json:"coverage"`
+	Caption        string          `json:"caption"`
 }
 
 type ShareRequest struct {
-	OriginalText  string `json:"original_text"`
-	Mode          string `json:"mode"`
+	OriginalText  string          `json:"original_text"`
+	Mode          string          `json:"mode"`
 	Tracks        []matcher.Track `json:"tracks"`
-	Reconstructed string `json:"reconstructed"`
-	Caption       string `json:"caption"`
-	Coverage      float64 `json:"coverage"`
+	Reconstructed string          `json:"reconstructed"`
+	Caption       string          `json:"caption"`
+	Coverage      float64         `json:"coverage"`
 }
 
 func (h *Handler) Health(c *gin.Context) {
@@ -361,13 +361,13 @@ func (h *Handler) GetShare(c *gin.Context) {
 	json.Unmarshal(tracksJSON, &tracks)
 
 	c.JSON(http.StatusOK, gin.H{
-		"original_text":  originalText,
-		"mode":           mode,
-		"tracks":         tracks,
-		"reconstructed":  reconstructed,
-		"caption":        caption,
-		"accuracy":       accuracy,
-		"created_at":     createdAt,
+		"original_text": originalText,
+		"mode":          mode,
+		"tracks":        tracks,
+		"reconstructed": reconstructed,
+		"caption":       caption,
+		"accuracy":      accuracy,
+		"created_at":    createdAt,
 	})
 }
 
